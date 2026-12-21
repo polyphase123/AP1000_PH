@@ -1,0 +1,40 @@
+/* Info mode: the button, the popup, the banner and the (i) marks */
+#bInfo{display:inline-flex;align-items:center;gap:6px}
+#bInfo i{font-style:normal;font-weight:700;font-family:Georgia,serif;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;display:inline-grid;place-items:center;font-size:12px;line-height:1}
+#bInfo.on{background:#e2a62b;border-color:#e2a62b;color:#1b2226}
+body.infoOn main button,body.infoOn main select,body.infoOn main input,body.infoOn .side button,body.infoOn .top button:not(#bInfo),body.infoOn .top select,body.infoOn .top input,body.infoOn .tabs button,body.infoOn .face button,body.infoOn .modal button,body.infoOn .hmi button,body.infoOn #dock button{cursor:help;outline:1.5px dashed rgba(226,166,43,.95);outline-offset:1px}
+body.infoOn canvas{cursor:help}
+
+.ibar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(46px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:12px;background:#262e33;color:#eef1f1;padding:8px 8px 8px 14px;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.28);font-size:14px;max-width:calc(100vw - 16px)}
+.ibar b{color:#e2a62b;margin-right:6px}
+.ibar button{background:#e2a62b;border:0;color:#1b2226;font-weight:600;min-height:36px;padding:0 14px;border-radius:3px;flex:none}
+
+.ipop{position:fixed;z-index:70;width:min(380px,calc(100vw - 16px));background:var(--pan,#eff1f0);color:var(--ink,#1b2226);border:1px solid var(--ln,#b4bbbd);border-radius:6px;box-shadow:0 12px 36px rgba(0,0,0,.28);font-size:14px;line-height:1.45;overflow:hidden}
+.ipop .ih{display:flex;align-items:center;gap:10px;padding:10px 10px 8px 14px;border-bottom:1px solid var(--ln,#b4bbbd)}
+.ipop .ih b{flex:1;font-size:15px}
+.ipop .ix{min-width:36px;min-height:36px;border:1px solid var(--ln,#b4bbbd);background:transparent;border-radius:3px}
+.ipop .ib2{padding:10px 14px 12px;max-height:min(60vh,520px);overflow:auto}
+.ipop p{margin:0 0 10px}
+.ipop p span{display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#535e64);font-weight:600;margin-bottom:2px}
+.ipop .ie{background:#fff6df;border-left:3px solid #e2a62b;padding:8px 10px;margin:0;border-radius:0 3px 3px 0}
+.ipop .ie span{color:#7a4d0c}
+.ipop .if{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 14px 10px;border-top:1px solid var(--ln,#b4bbbd);background:var(--soft,#e4e7e6)}
+.ipop .if small{color:var(--mut,#535e64)}
+.ipop .if button{min-height:36px;padding:0 14px}
+.ipop.sheet{left:0!important;right:0;top:auto!important;bottom:0;width:100%;border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom);max-height:78vh}
+.ipop.sheet .ib2{max-height:calc(78vh - 120px)}
+
+.ib{display:inline-grid;place-items:center;width:18px;height:18px;min-height:0!important;padding:0!important;margin-left:7px;border-radius:50%;border:1.3px solid var(--mut,#535e64)!important;background:transparent!important;color:var(--mut,#535e64);font:700 11px/1 Georgia,serif;vertical-align:2px;cursor:help;position:relative}
+.ib::after{content:'';position:absolute;inset:-12px}
+.ib:hover{color:var(--pri,#2b5d80);border-color:var(--pri,#2b5d80)!important}
+body.infoOn .ib{outline:0}
+
+.itip{position:fixed;z-index:65;width:280px;background:#262e33;color:#eef1f1;font-size:13.5px;line-height:1.4;padding:10px 40px 10px 12px;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.itip b{color:#e2a62b}
+.itip button{position:absolute;right:4px;top:4px;min-width:32px;min-height:32px;background:transparent;border:0;color:#eef1f1}
+
+@media(max-width:720px){#bInfo span{display:none}#bInfo{padding:0 8px!important}.ibar{font-size:13px;bottom:calc(100px + env(safe-area-inset-bottom))}}
+@media(max-width:340px){#bInfo{padding:0 5px!important}}
+body.ipopOn .ibar{display:none}
+.ipop .iw{margin:10px 0 0}
+@media(max-width:340px){.top h1{display:none}}

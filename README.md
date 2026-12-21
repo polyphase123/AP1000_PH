@@ -31,6 +31,9 @@ Names, roles, lines and monthly salaries are in `SHIFT`, `js/operator.js`. The s
 ## Sea water
 The Turbine page sets the sea water temperature. It moves condenser pressure, MW and efficiency. The Labrador default (30 °C, assumed) and the condenser values are in `SEA`, `js/model.js`.
 
+## Info mode
+Press Info, then tap any control. Each popup has the engineering answer and an "Explain like I'm 15" version. The text is in `js/info.js`.
+
 ## Limits
 Training model only. Not for safety analysis, licensing, design or real operation. See the Model basis view for sources and simplifications. Not affiliated with Westinghouse. three.js is included under the MIT licence, IBM Plex fonts under the SIL Open Font License.
 
