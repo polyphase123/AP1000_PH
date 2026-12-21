@@ -258,6 +258,7 @@ const I = {
   'H:Load and rods': ['Load and rods', 'Choose the MW you want and how fast to get there; choose automatic or manual rods.', 'The gas pedal of the plant.'],
   'H:People on shift': ['People on shift', 'The crew and visitors on site. Pick someone to follow, drive, send on rounds or give a job.', 'The team. Tap a name to play as them.'],
   'H:Reactor protection': ['Reactor protection', 'Status of the protection system and the manual trip and reset buttons.', 'The safety referee and the emergency stop.'],
+  'H:Security outside': ['Security outside', 'Six guards patrol the ground outside the buildings. Tap a name to follow him.', 'The guards who watch the fence, the roads and the sea wall.'],
   'H:Scenarios': ['Scenarios', 'Faults you can start on purpose to practise: electrical, turbine, heat sink, coolant, reactor and instrument failures.', 'Break something on purpose and see how the plant and you handle it.'],
   'H:Shift tasks': ['Shift tasks', 'Field stations and jobs for the selected engineer. They walk there and do the job in the 3D plant.', 'Send someone to fix or check a machine.'],
   'H:Live P&ID': ['Live P&ID', 'The plant drawn as pipes and symbols with live values. Red is hot leg, blue is cold leg, orange is steam, green is feedwater.', 'The plumbing map. Follow the water: reactor, boiler, turbine, cooler and back.'],
@@ -431,6 +432,7 @@ function entry(el, deep) {
     if (!e && ds.job) { const j = (window.JOBS || []).find(q => q.id === ds.job); e = [j ? j.n : 'Job', 'Sends the selected engineer to do this job in the 3D plant. They walk there, do it, and report back.', JOB15[ds.job] || 'A job for the engineer.']; }
     if (!e && ds.st) { const s = (window.STATIONS || {})[ds.st]; e = [s ? s.name : 'Field station', `Sends the selected engineer to this station${s && s.order ? ' to ' + s.order.toLowerCase() : ''}.`, ST15[ds.st] || 'Send someone here.']; }
     if (!e && ds.cw !== undefined) { const w = (window.SHIFT || [])[+ds.cw]; if (w) e = [w.name, `${w.role}${w.pay ? ', ₱' + w.pay.toLocaleString() + ' a month in the game' : ''}. Selects this person: the camera can follow them, and Take control, Rounds and the field stations act on them.`, w.spy ? 'She says she is a visitor but keeps asking for passwords. Send someone to check her badge.' : 'Pick this person to play as them in the 3D plant.']; }
+    if (!e && ds.gd !== undefined) { const w = (window.GUARDS || [])[+ds.gd]; if (w) e = [w.name + ', security guard', `Patrols the ${w.post.toLowerCase()} with a prop ${w.arm}. Tap to fly to him, follow him and hear his report. Guards run for shelter in a tsunami or typhoon and take cover in an earthquake or blast drill.`, 'He keeps strangers away from the plant. The rifle is only for show here, nobody shoots.']; }
     if (!e && c.classList.contains('lb3')) { const t = c.textContent.replace(/[\d.,]+\s*(%|MPa|°C|MW|MVA|kPa.*|rpm|mm\/s|kg\/s|kPag)?$/, '').trim(); e = [t, 'A label on the 3D plant. Tap it to fly to the equipment and open its faceplate.', 'A name tag. Tap it to go there.']; }
     if (!e && c.classList.contains('card') && ds.eq) e = null;
     if (!e && c.classList.contains('ex')) e = null;
@@ -464,9 +466,32 @@ function place(a) {
   if (y + p.height > H - 8) y = r.top - p.height - 8; if (y < 8) y = Math.max(8, H - p.height - 8);
   pop.style.left = x + 'px'; pop.style.top = y + 'px';
 }
+/* one-minute tour for first-time visitors */
+const phone = () => innerWidth <= 720;
+const TOUR = [
+  ['3d', 'canvas', 'Welcome to the plant', 'This is a working model of an AP1000 unit. Drag to look around, scroll or pinch to zoom, and tap a machine or a person.', 'The dome on the left makes heat. The long hall turns heat into electricity. The tall wires carry it to your home.'],
+  ['3d', '.card', 'The vital signs', 'Coolant temperature, pressure and water levels, live. On a computer, more readings are listed at the left.', 'Like the heart rate and temperature on a hospital monitor. Steady numbers mean a healthy plant.'],
+  ['3d', '#l3LR', 'Change the power', 'Set the MW you want. The turbine moves first and the control rods follow.', 'This is the gas pedal. Drag it to 900 and watch the numbers follow.', '1'],
+  ['3d', '#mTrip', 'The emergency stop', 'Drops every control rod and stops the chain reaction. Safe to try: Reset loads a fresh plant.', 'The big red button. Press it later and see what happens. You cannot break anything here.', '0'],
+  ['hazard', '[data-hz="ts"]', 'Try a disaster', 'Earthquake, tsunami, typhoon and fire drills. The tsunami reaches the plant about 30 seconds after you press Start.', 'Send in a tsunami and see how the plant protects itself.'],
+  ['training', '[data-x="E01"]', 'Earn a score', 'There are 22 exercises, from a gentle load change to a station blackout. Each one is scored.', 'Missions. Start with the first one, it is the easiest.'],
+  ['3d', '#bInfo', 'Lost? Use Info', 'Press Info, then tap any control. It explains the control and does not press it.', 'Your cheat sheet. Any time you wonder "what does this do?", tap here.']];
+let ti = -1, lit = null;
+function tour(i) {
+  if (lit) lit.classList.remove('ilit'); lit = null;
+  if (i < 0 || i >= TOUR.length) { ti = -1; hide(); const x = $('#shX'); if (phone() && x && x.offsetWidth) x.click(); if (window.SIM) SIM.go('3d'); return; }
+  if (on) mode(false); hide(); const s = TOUR[i]; ti = i; const x = $('#shX'); if (phone() && x && x.offsetWidth) x.click();
+  SIM.go(s[0]); if (!i && SIM.v3) { if (SIM.nar) SIM.nar.idle = -40; SIM.v3.follow = false; SIM.v3.view('site'); } if (phone() && s[5]) { const b = $(`[data-sh="${s[5]}"]`); if (b && b.offsetWidth) b.click(); }
+  setTimeout(() => {
+    if (ti !== i) return; const el = $$(s[1]).find(e => e.offsetWidth) || null; if (el && el.tagName !== 'CANVAS') { { let q = el.parentElement; while (q && !(/auto|scroll/.test(getComputedStyle(q).overflowY) && q.scrollHeight > q.clientHeight + 4)) q = q.parentElement; if (q && q !== document.documentElement) { const a = el.getBoundingClientRect(), z = q.getBoundingClientRect(); q.scrollTop += a.top - z.top - (phone() ? 74 : z.height * 0.35); } } el.classList.add('ilit'); lit = el; }
+    show([s[2], s[3], s[4]], el && el.tagName !== 'CANVAS' ? el : null); const f = document.createElement('div'); f.className = 'if'; f.innerHTML = `<small>${i + 1} of ${TOUR.length}</small><span class="row">${i ? '<button type="button" data-t="-1">Back</button>' : ''}<button type="button" class="pri" data-t="1">${i === TOUR.length - 1 ? 'Finish' : 'Next'}</button></span>`; pop.appendChild(f);
+    $$('[data-t]', f).forEach(b => b.onclick = () => tour(i + +b.dataset.t)); $('.ix', pop).onclick = () => tour(-1); if (!phone() && !(el && el.tagName !== 'CANVAS')) { pop.classList.remove('sheet'); pop.style.left = Math.round((innerWidth - pop.offsetWidth) / 2) + 'px'; pop.style.top = Math.round(innerHeight * 0.3) + 'px'; } else place(el); if (el && pop.classList.contains('sheet') && el.getBoundingClientRect().bottom > innerHeight - pop.offsetHeight) pop.classList.add('atop'); $('.pri', f).focus({ preventScroll: true });
+  }, 260);
+}
 function hide() { if (pop) { pop.remove(); pop = null; } document.body.classList.remove('ipopOn'); }
 
 function mode(v) {
+  const tip = $('#infoTip'); if (v && tip) tip.remove();
   on = v; document.body.classList.toggle('infoOn', on); const b = $('#bInfo'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   let bar = $('#infoBar'); if (on && !bar) { bar = document.createElement('div'); bar.id = 'infoBar'; bar.className = 'ibar'; bar.innerHTML = '<span><b>Info mode</b> Tap any button, slider or panel to learn what it does. Only page, menu and panel buttons still open.</span><button type="button">Done</button>'; document.body.appendChild(bar); $('button', bar).onclick = () => mode(false); }
   if (!on) { if (bar) bar.remove(); hide(); }
@@ -474,7 +499,7 @@ function mode(v) {
 }
 
 /* intercept everything while info mode is on */
-const ours = t => t.closest && (t.closest('#bInfo') || t.closest('#infoBar') || t.closest('#infoPop'));
+const ours = t => t.closest && (t.closest('#infoTip') || t.closest('#bInfo') || t.closest('#infoBar') || t.closest('#infoPop'));
 /* buttons that only open a page, panel or dialog still work in info mode, so you can reach the controls behind them */
 const PASS = '.tabs button,#bMore,#bIC,#bHmi,#bGame,[data-sh],#shX,[data-go],#fX,[data-x0],#hX,#exitP,[data-wa="x"],[data-xa="close"],[data-xa="min"]', pass = t => t.closest && t.closest(PASS);
 const block = ev => { if (!on || ours(ev.target) || pass(ev.target)) return; ev.preventDefault(); ev.stopPropagation(); };
@@ -488,8 +513,9 @@ document.addEventListener('click', ev => {
   ev.preventDefault(); ev.stopPropagation();
   const e = entry(ev.target); if (e) show(e, ev.target.closest('button,select,input,svg,canvas,section,.pan') || ev.target);
 }, true);
-document.addEventListener('pointerdown', ev => { if (!on && pop && !ev.target.closest('#infoPop') && !ev.target.closest('.ib')) hide(); }, true);
+document.addEventListener('pointerdown', ev => { if (!on && ti < 0 && pop && !ev.target.closest('#infoPop') && !ev.target.closest('.ib')) hide(); }, true);
 addEventListener('resize', () => place(last));
+addEventListener('keydown', ev => { if (ev.key === 'Escape' && !on && pop) { ti < 0 ? hide() : tour(-1); } });
 
 /* (i) marks beside headings */
 function marks() {
@@ -503,12 +529,12 @@ let q = 0; const mo = new MutationObserver(() => { if (!q) q = requestAnimationF
 function init() {
   const top = $('header.top'), run = $('#bRun'); if (!top || !run || $('#bInfo')) return;
   const b = document.createElement('button'); b.id = 'bInfo'; b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Info mode: explain buttons'); b.innerHTML = '<i>i</i><span>Info</span>';
-  b.onclick = ev => { ev.stopPropagation(); mode(!on); if (on) show(I['#bInfo'], b); };
+  b.onclick = ev => { ev.stopPropagation(); mode(!on); if (on) { show(I['#bInfo'], b); const f = $('.if', pop), g = document.createElement('button'); g.type = 'button'; g.textContent = 'Take the tour'; g.onclick = () => tour(0); f.replaceChild(g, $('small', f)); } };
   run.parentNode.insertBefore(b, run);
   marks(); mo.observe(document.body, { childList: true, subtree: true });
   let seen = false; try { seen = localStorage.getItem('ap_info_seen'); } catch (_) {}
-  if (!seen) setTimeout(() => { if (on || $('#infoTip')) return; const t = document.createElement('div'); t.id = 'infoTip'; t.className = 'itip'; t.innerHTML = 'New: tap <b>i Info</b>, then any button, to learn what it does.<button type="button" aria-label="Dismiss">✕</button>'; document.body.appendChild(t); const r = b.getBoundingClientRect(); t.style.top = (r.bottom + 8) + 'px'; t.style.left = Math.max(8, Math.min(r.left + r.width / 2 - 140, innerWidth - 288)) + 'px'; const x = () => { t.remove(); try { localStorage.setItem('ap_info_seen', '1'); } catch (_) {} }; $('button', t).onclick = x; b.addEventListener('click', x, { once: true }); setTimeout(() => t.isConnected && t.remove(), 12000); }, 2500);
+  if (!seen) setTimeout(() => { if (on || $('#infoTip')) return; const t = document.createElement('div'); t.id = 'infoTip'; t.className = 'itip'; t.innerHTML = '<b>New here?</b> Take the one-minute tour, or tap Info and then any button to learn what it does.<button type="button" class="go">Start tour</button><button type="button" class="no" aria-label="Dismiss">✕</button>'; document.body.appendChild(t); const r = b.getBoundingClientRect(); t.style.top = (r.bottom + 8) + 'px'; t.style.left = Math.max(8, Math.min(r.left + r.width / 2 - 140, innerWidth - 288)) + 'px'; const x = () => { t.remove(); try { localStorage.setItem('ap_info_seen', '1'); } catch (_) {} }; $('.no', t).onclick = x; $('.go', t).onclick = () => { x(); tour(0); }; b.addEventListener('click', x, { once: true }); setTimeout(() => t.isConnected && t.remove(), 20000); }, 2500);
 }
-window.INFO = { entries: I, entry, show, mode, get on() { return on; } };
+window.INFO = { entries: I, entry, show, mode, tour, get on() { return on; } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

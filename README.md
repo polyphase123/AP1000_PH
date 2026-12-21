@@ -13,7 +13,10 @@ Open `index.html` in Chrome, Edge, Safari or Firefox. No server, install or inte
 | `js/realism.js` | Weathered surfaces, reflections, turbine hall and containment interior |
 | `js/operator.js` | People: walking, rounds, orders, ten shift tasks, speech clouds, drive mode |
 | `js/hazard.js` | Earthquake, tsunami, typhoon, fire and external blast drills |
-| `js/site.js` | Land, sea, sky and hazard effects |
+| `js/world.js` | Terrain, trees, sky and water |
+| `js/site.js` | Roads, shore and hazard effects |
+| `js/guards.js` | Security guards |
+| `js/info.js` | Info popups and the tour |
 | `js/control.js` | 3D control room with live screens and working controls |
 | `js/detail.js`, `js/equip.js` | Pipe joints, valves, conduit, machine fittings; PPE, firefighting gear, comfort rooms |
 | `js/game.js` | Shift game: events, decisions, salaries, overtime, levels |
@@ -30,6 +33,9 @@ Names, roles, lines and monthly salaries are in `SHIFT`, `js/operator.js`. The s
 
 ## Sea water
 The Turbine page sets the sea water temperature. It moves condenser pressure, MW and efficiency. The Labrador default (30 °C, assumed) and the condenser values are in `SEA`, `js/model.js`.
+
+## World and security
+`js/world.js` makes the terrain, fields, trees, sky and water. `js/guards.js` holds the six guards, their patrols and their lines. Everyone in the plant is about 1.8 m tall.
 
 ## Info mode
 Press Info, then tap any control. Each popup has the engineering answer and an "Explain like I'm 15" version. The text is in `js/info.js`.

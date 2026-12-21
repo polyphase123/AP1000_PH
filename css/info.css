@@ -38,3 +38,7 @@ body.infoOn .ib{outline:0}
 body.ipopOn .ibar{display:none}
 .ipop .iw{margin:10px 0 0}
 @media(max-width:340px){.top h1{display:none}}
+.ilit{outline:3px solid #e2a62b!important;outline-offset:3px;box-shadow:0 0 0 7px rgba(226,166,43,.25)!important;scroll-margin:70px}
+.ipop .if .row{display:flex;gap:8px;margin:0}
+.itip .go{position:static;display:block;margin-top:8px;background:#e2a62b;color:#1b2226;font-weight:600;padding:0 14px;min-height:36px;border-radius:3px}
+.ipop.sheet.atop{top:86px!important;bottom:auto;border-radius:0 0 12px 12px}
