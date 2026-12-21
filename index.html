@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AP1000 plant simulator</title>
+<meta name="claude:search" content="Interactive AP1000 nuclear power plant operator training simulator. Run the reactor, turbine and generator in real time with a 3D plant, live P&amp;ID, DCS faceplates, synchroscope, trip logic, passive safety systems, trends and scored exercises. A working control room, emergency drills, and staff who walk around and can be clicked and driven. Light engineering interface.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Engr. Franz Xyrlo Tobias, PEE">
+<meta name="theme-color" content="#262e33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AP1000">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a62b0'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Cellipse cx='16' cy='16' rx='11' ry='4.5'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='4.5' transform='rotate(60 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='4.5' transform='rotate(120 16 16)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+<header class="top">
+  <h1><b>AP1000</b> plant simulator <small id="uName">Unit 1, Labrador, Pangasinan</small></h1>
+  <span class="grow"></span>
+  <time id="clock" class="mono">0:00:00</time>
+  <button id="bRun" class="pri" type="button">Pause</button>
+  <button id="bAl" type="button">Alarms <span id="nAl">0</span></button>
+  <button id="bGame" type="button">Play shift</button>
+  <button id="bMore" type="button" aria-expanded="false" aria-controls="more">Menu</button>
+  <div class="more" id="more">
+    <label class="vr" title="Rotor speed shown in the 3D view. Does not change the plant.">Visual rpm <input id="vrpm" type="range" min="0" max="120" value="30" step="5"><output id="vrpmO">30</output></label>
+    <select id="speed" aria-label="Clock speed"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option><option value="30">×30</option><option value="60">×60</option></select>
+    <button id="bIC" type="button">Reset</button>
+    <button id="bPlant" type="button">Plant beside</button>
+    <button id="bHmi" type="button">DCS</button>
+    <button id="bPre" type="button">Present</button>
+    <p class="by">Developed by Engr. Franz Xyrlo Tobias, PEE</p>
+  </div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Views"></nav>
+<main id="main"></main>
+<footer class="bot"><span id="stat" class="stat">Starting</span><span class="rd">Reactor<b id="rd0"></b></span><span class="rd">Output<b id="rd1"></b></span><span class="rd">Tavg<b id="rd2"></b></span><span class="rd">Pressure<b id="rd3"></b></span><span class="rd">Frequency<b id="rd4"></b></span><span class="by">Developed by Engr. Franz Xyrlo Tobias, PEE</span><div id="alm" class="alm" role="status"></div></footer>
+<div id="face" class="face" hidden role="dialog" aria-label="Equipment faceplate"></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript>This simulator needs JavaScript.</noscript>
+<script src="js/model.js"></script>
+<script src="js/hazard.js"></script>
+<script src="js/data.js"></script>
+<script src="js/pid.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="js/realism.js"></script>
+<script src="js/yard.js"></script>
+<script src="js/equip.js"></script>
+<script src="js/detail.js"></script>
+<script src="js/control.js"></script>
+<script src="js/site.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/operator.js"></script>
+<script src="js/narrator.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
