@@ -38,7 +38,7 @@ The Turbine page sets the sea water temperature. It moves condenser pressure, MW
 `js/world.js` makes the terrain, fields, trees, sky and water. `js/guards.js` holds the six guards, their patrols and their lines. Everyone in the plant is about 1.8 m tall.
 
 ## Info mode
-Press Info, then tap any control. Each popup has the engineering answer and an "Explain like I'm 15" version. The text is in `js/info.js`.
+With a mouse, rest on any button. On a phone, press Info, then tap any control. Each popup has the engineering answer and an "Explain like I'm 15" version. The text is in `js/info.js`.
 
 ## Limits
 Training model only. Not for safety analysis, licensing, design or real operation. See the Model basis view for sources and simplifications. Not affiliated with Westinghouse. three.js is included under the MIT licence, IBM Plex fonts under the SIL Open Font License.

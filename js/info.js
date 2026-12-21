@@ -1,6 +1,7 @@
 /* Info mode: explains every control in two voices.
    "What it does" is the engineering answer. "Explain like I'm 15" is the plain one.
-   Switch on with the Info button, then tap anything. The (i) marks beside headings work any time. */
+   With a mouse, rest on any button to see it. On touch screens, switch on Info and tap.
+   The (i) marks beside headings work any time. */
 (function () {
 'use strict';
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -10,7 +11,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 /* key: [title, what it does, explain like I'm 15] */
 const I = {
   /* top bar and menu */
-  '#bInfo': ['Info mode', 'Turns info mode on and off. While it is on, tapping a button, slider or menu explains it and does not press it. Buttons that only open a page, menu or panel still open, so you can explore. The small i marks beside headings explain a whole panel at any time.', 'It is a "what does this do?" switch. Turn it on, poke anything, and nothing in the plant changes. Turn it off to drive the plant again.'],
+  '#bInfo': ['Info mode', 'Turns info mode on and off. While it is on, tapping a button, slider or menu explains it and does not press it. Buttons that only open a page, menu or panel still open, so you can explore. On a computer you can also just rest the mouse on a button. The small i marks beside headings explain a whole panel at any time.', 'It is a "what does this do?" switch. Turn it on, poke anything, and nothing in the plant changes. Turn it off to drive the plant again.'],
   '#clock': ['Plant clock', 'Simulated time since the last reset, in hours, minutes and seconds. It runs faster when you raise the clock speed.', 'The stopwatch of the game. It counts plant time, not real time, so at ×10 it runs ten times faster than your phone clock.'],
   '#bRun': ['Pause and run', 'Freezes or resumes the plant model. While paused, nothing changes: no heat, no flow, no alarms.', 'Like pausing a video game. The reactor waits for you while you think or read.'],
   '#bAl': ['Alarms', 'Shows how many alarms are active and opens the Alarms page, where you can read and acknowledge them.', 'The number of warning lights blinking right now. Tap it to see what is wrong.'],
@@ -55,6 +56,8 @@ const I = {
   'go:grid': ['Grid and sync', 'Opens the Grid page with the breakers, synchroscope and excitation.', 'Goes to the controls that connect the generator to the power lines.'],
   'go:training': ['Training', 'Opens the scored exercises.', 'Goes to the practice missions with scores.'],
   'go:trends': ['Trends', 'Opens the trend charts of the last hours.', 'Goes to the graphs of how things changed over time.'],
+  'go:capability': ['Capability page', 'Opens the generator capability curve, which shows how much MW and Mvar the generator can give.', 'Goes to the shape that shows the generator limits.'],
+  'go:passive': ['Passive safety page', 'Opens the passive safety systems: PRHR, makeup tanks, accumulators, IRWST, ADS and containment cooling.', 'Goes to the safety systems that work with gravity.'],
   'go:guide': ['Guide', 'Opens the glossary of terms.', 'Goes to the dictionary of plant words.'],
   '#opD': ['Take control', 'Lets you steer the selected person: tap the floor to walk there, or use the arrow keys or the on-screen pad.', 'You become that person in the 3D world and can walk them around.'],
   '#opR': ['Rounds', 'Sends the selected engineer on a patrol of the turbine floor stations, reading gauges as they go.', 'Like a security guard checking every door, the engineer checks every machine.'],
@@ -407,6 +410,22 @@ const ST15 = {
   swg: 'Check the generator breaker.', msr: 'Check the separator drains.', gsu: 'Look over the big transformer outside.', trip: 'The emergency handle on the turbine itself. Pull it and the turbine stops.'
 };
 
+/* faceplate commands, in the order the buttons appear */
+const MS = n => [['Closes main steam isolation valve ' + n + ', so steam generator ' + n + ' stops feeding the turbine. Used to isolate a steam line break or a leaking generator.', 'Shuts the big steam tap from boiler ' + n + '.'], ['Opens main steam isolation valve ' + n + ' and reconnects this steam generator.', 'Opens the big steam tap from boiler ' + n + ' again.'], ['Opens or closes the relief valve, which vents steam from this generator to the air. It cools the plant when the condenser is not available.', 'Lets steam out to the sky, like the whistle on a kettle.']];
+const AS = ['Starts the automatic synchroniser. It matches speed and voltage, then closes the generator breaker at the right moment.', 'The computer does the tricky timing for you.'];
+const CM = {
+  PZR: [['Heaters and spray hold the pressure by themselves.', 'The computer keeps the pressure right.'], ['Switches to manual with the heaters fully on. Pressure rises. Go back to Auto before it reaches the trip point.', 'Boils a little water in the tank, so the pressure goes up.'], ['Switches to manual with 30% spray. Cool water condenses the steam bubble and pressure falls.', 'Sprays cool water into the steam, so the pressure goes down.']],
+  SG1: MS(1), SG2: MS(2),
+  CVS: [I['bo:borate'].slice(1), I['bo:dilute'].slice(1), I['bo:off'].slice(1)],
+  CMT: [['Opens the core makeup tanks by hand. Borated water flows into the core and the reactor trips.', 'Pours the backup water in. The reactor stops too.']],
+  PRHR: [['Opens the PRHR heat exchanger by hand. It cools the coolant by natural circulation. At power, this trips the reactor.', 'Turns on the radiator in the pool. It needs no pump.'], ['Closes the PRHR heat exchanger. Not allowed while a safeguards signal is present.', 'Turns the radiator off again.']],
+  PCS: [['Starts the water flow over the steel containment from the roof tank.', 'Pours water over the dome to cool it.']],
+  MSS: [I['v@dmM:tavg'].slice(1), I['v@dmM:pressure'].slice(1), ['Switches to pressure mode and lowers the steam pressure setpoint by 0.5 MPa. The whole plant cools down a step.', 'Lets out more steam, so everything cools a bit.'], ['Switches to pressure mode and sets it back to 7.58 MPa, the no-load value.', 'Puts the steam pressure back to normal.']],
+  FWP: [I['v@fwM:auto'].slice(1), ['Stops feedwater to both steam generators. Their levels fall and the reactor will trip.', 'Turns off the water to both boilers. They will start to run dry.'], ['Stops feedwater to steam generator 1 and leaves a small flow to generator 2. Used when generator 1 is broken or leaking.', 'Turns off the water to boiler 1 only.']],
+  B52G: [I['#gC'].slice(1), I['#gO'].slice(1), AS], B52U: [I['#uC'].slice(1), I['#uO'].slice(1), AS]
+};
+const faceEq = c => { const f = c.closest('.face'), t = f && $('header span', f), k = t && Object.keys(EQ).find(q => EQ[q].tag === t.textContent); return k || null; };
+
 /* find the explanation for an element */
 function entry(el, deep) {
   if (!el || !el.closest) return null;
@@ -424,7 +443,8 @@ function entry(el, deep) {
     if (!e && ds.x0 !== undefined) e = I['x0:'];
     if (!e && (ds.x === 'trip' || ds.x === 'end')) e = I['x:' + ds.x];
     if (!e && ds.pu !== undefined) e = I.pu;
-    if (!e && ds.cm !== undefined) e = [c.textContent.trim() || 'Command', I.cm[1], I.cm[2]];
+    if (!e && ds.cm !== undefined) { const k = faceEq(c), q = (k && CM[k] && CM[k][+ds.cm]) || I.cm.slice(1); e = [(c.textContent.trim() || 'Command') + (k ? ', ' + EQ[k].name.toLowerCase() : ''), q[0], q[1]]; }
+    if (!e && c.classList.contains('lb3') && window.SIM && SIM.v3) { const l = SIM.v3.labels.find(q => q.e === c), q = l && EQ[l.eq]; if (q) e = [q.name, (q.d || '') + ' Click to open its faceplate with live values.', EQ15[l.eq] || 'A main piece of plant equipment.']; }
     if (!e && ds.eq && EQ[ds.eq]) { const q = EQ[ds.eq]; e = [q.name + (q.tag ? ' · ' + q.tag : ''), (q.d || '') + ' Tap to open its faceplate with live values and commands.', EQ15[ds.eq] || 'A main piece of plant equipment.']; }
     if (!e && ds.f && FAULTS[ds.f]) e = ['Scenario: ' + FAULTS[ds.f].name, `Starts the "${FAULTS[ds.f].name}" fault (${FAULTS[ds.f].grp.toLowerCase()}). ${FAULTS[ds.f].once ? 'It happens once.' : 'It stays until you clear it.'}`, F15[ds.f] || 'Breaks something on purpose so you can practise.', FR[ds.f]];
     if (!e && ds.ch) { const [k, d] = ds.ch.split('.'), f = PF[k]; if (f) e = [`${f.name}, division ${'ABCD'[+d]}`, `${f.tag}: causes ${ACT[f.act] || f.act} when the value goes ${f.dir > 0 ? 'above' : 'below'} ${f.sp} ${f.unit} in 2 of the 4 divisions. Tap a division to bypass it, as for maintenance; a bypassed division counts as not tripped.`, (PF15[k] || '') + ' Each of the four divisions is one judge. Bypassing one is like sending a judge on a break.']; }
@@ -438,7 +458,7 @@ function entry(el, deep) {
     if (!e && c.classList.contains('ex')) e = null;
   }
   if (!e && deep !== false) { const h = sectionHead(el); if (h) e = I['H:' + h]; }
-  if (!e) { const t = $('.tabs .on'); if (t && t.dataset.tab) e = I['tab:' + t.dataset.tab]; }
+  if (!e && deep !== false) { const t = $('.tabs .on'); if (t && t.dataset.tab) e = I['tab:' + t.dataset.tab]; }
   return e;
 }
 function sectionHead(el) {
@@ -451,7 +471,7 @@ const headText = h => { const c = h.cloneNode(true); $$('.ib,small,span', c).for
 /* popup */
 let on = false, pop = null, last = null;
 function show(e, anchor) {
-  if (!e) return; hide();
+  if (!e) return; hide(); unhover();
   pop = document.createElement('div'); pop.id = 'infoPop'; pop.className = 'ipop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', e[0]);
   pop.innerHTML = `<div class="ih"><b>${esc(e[0])}</b><button type="button" class="ix" aria-label="Close">✕</button></div><div class="ib2"><p class="it"><span>What it does</span>${esc(e[1])}</p><p class="ie"><span>Explain like I'm 15</span>${esc(e[2])}</p>${e[3] ? `<p class="iw"><span>What happens here</span>${esc(e[3])}</p>` : ''}</div>${on ? '<div class="if"><small>Info mode is on. Tap another control, or</small><button type="button" class="pri id">Done</button></div>' : ''}`;
   document.body.appendChild(pop);
@@ -475,7 +495,7 @@ const TOUR = [
   ['3d', '#mTrip', 'The emergency stop', 'Drops every control rod and stops the chain reaction. Safe to try: Reset loads a fresh plant.', 'The big red button. Press it later and see what happens. You cannot break anything here.', '0'],
   ['hazard', '[data-hz="ts"]', 'Try a disaster', 'Earthquake, tsunami, typhoon and fire drills. The tsunami reaches the plant about 30 seconds after you press Start.', 'Send in a tsunami and see how the plant protects itself.'],
   ['training', '[data-x="E01"]', 'Earn a score', 'There are 22 exercises, from a gentle load change to a station blackout. Each one is scored.', 'Missions. Start with the first one, it is the easiest.'],
-  ['3d', '#bInfo', 'Lost? Use Info', 'Press Info, then tap any control. It explains the control and does not press it.', 'Your cheat sheet. Any time you wonder "what does this do?", tap here.']];
+  ['3d', '#bInfo', 'Lost? Use Info', 'On a computer, rest your mouse on any button to see what it does. On a phone, press Info, then tap any control.', 'Your cheat sheet. Any time you wonder "what does this do?", tap here.']];
 let ti = -1, lit = null;
 function tour(i) {
   if (lit) lit.classList.remove('ilit'); lit = null;
@@ -492,7 +512,7 @@ function hide() { if (pop) { pop.remove(); pop = null; } document.body.classList
 
 function mode(v) {
   const tip = $('#infoTip'); if (v && tip) tip.remove();
-  on = v; document.body.classList.toggle('infoOn', on); const b = $('#bInfo'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  unhover(); on = v; document.body.classList.toggle('infoOn', on); const b = $('#bInfo'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   let bar = $('#infoBar'); if (on && !bar) { bar = document.createElement('div'); bar.id = 'infoBar'; bar.className = 'ibar'; bar.innerHTML = '<span><b>Info mode</b> Tap any button, slider or panel to learn what it does. Only page, menu and panel buttons still open.</span><button type="button">Done</button>'; document.body.appendChild(bar); $('button', bar).onclick = () => mode(false); }
   if (!on) { if (bar) bar.remove(); hide(); }
   try { localStorage.setItem('ap_info_seen', '1'); } catch (_) {}
@@ -517,6 +537,33 @@ document.addEventListener('pointerdown', ev => { if (!on && ti < 0 && pop && !ev
 addEventListener('resize', () => place(last));
 addEventListener('keydown', ev => { if (ev.key === 'Escape' && !on && pop) { ti < 0 ? hide() : tour(-1); } });
 
+/* hover: rest the mouse on a control and its explanation appears beside it. It never blocks a click. */
+let tip = null, tipEl = null, next = null, tipT = 0, tipGone = 0, spent = null, px = 0, py = 0, moved = 0, tipsOn = true; try { tipsOn = localStorage.getItem('ap_hover') !== '0'; } catch (_) {}
+const HOV = 'button,select,input,.lb3,.card,[data-eq],[data-face]', hov = t => { const c = t && t.closest && t.closest(HOV); return c && c.tagName !== 'CANVAS' && (c.id === 'bInfo' || !ours(c)) ? c : null; };
+function unhover() { clearTimeout(tipT); next = null; if (tip) { tip.remove(); tip = null; tipGone = performance.now(); } tipEl = null; }
+function hoverShow(c) {
+  if (!c.isConnected || pop || on || ti >= 0) return; const e = entry(c, false); if (!e) return; const was = tip; if (was) was.remove();
+  tip = document.createElement('div'); tip.id = 'hoverTip'; tip.className = 'ipop htip'; tip.setAttribute('role', 'tooltip'); const what = /^E\d\d$/.test(c.dataset.x || '') ? e[1].split(' Steps: ')[0] : e[1];
+  tip.innerHTML = `<b class="ht">${esc(e[0])}</b><p>${esc(what)}</p><p class="ie"><span>Explain like I'm 15</span>${esc(e[2])}</p>${e[3] ? `<p class="iw"><span>What happens here</span>${esc(e[3])}</p>` : ''}`; document.body.appendChild(tip); tipEl = c; tip._t = e[0];
+  const r = c.getBoundingClientRect(), W = innerWidth, H = innerHeight, w = tip.offsetWidth, h = tip.offsetHeight, side = c.closest('aside,.face'); let x, y;
+  if (side) { const s = side.getBoundingClientRect(); x = s.left > W / 2 ? s.left - w - 8 : s.right + 8; y = r.top + r.height / 2 - h / 2; } else { x = r.left + r.width / 2 - w / 2; y = r.bottom + 9; if (y + h > H - 6) y = r.top - h - 9; if (y < 6) { y = H - h - 6; x = r.right + 10 + w < W ? r.right + 10 : r.left - w - 10; } }
+  tip.style.left = Math.round(Math.min(Math.max(6, x), W - w - 6)) + 'px'; tip.style.top = Math.round(Math.min(Math.max(6, y), H - h - 6)) + 'px';
+}
+document.addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse') return; if (ev.clientX !== px || ev.clientY !== py) moved = performance.now(); px = ev.clientX; py = ev.clientY; if (!tip && !next) over(ev); }, true);
+function over(ev) {
+  if (ev.pointerType !== 'mouse' || !tipsOn || on || pop || ti >= 0) return; const c = hov(ev.target);
+  if (!c) { spent = null; unhover(); return; } if (c === tipEl || c === spent) return; spent = null;
+  const t = ev.target.closest('[title]'); if (t) { if (!t.getAttribute('aria-label') && !t.textContent.trim()) t.setAttribute('aria-label', t.title); t.removeAttribute('title'); } // our popup replaces the browser's own
+  if (ev.buttons) return; const quick = tip || performance.now() - tipGone < 300; clearTimeout(tipT); if (tip) { const e = entry(c, false); if (e && e[0] === tip._t) { tipEl = c; return; } }
+  next = c; tipT = setTimeout(() => { next = null; if (performance.now() - moved < 1500 && hov(document.elementFromPoint(px, py)) === c) hoverShow(c); else unhover(); }, quick ? 90 : 380);
+}
+document.addEventListener('pointerover', over, true);
+document.addEventListener('pointerdown', ev => { spent = hov(ev.target); unhover(); }, true);
+for (const t of ['wheel', 'keydown', 'scroll']) document.addEventListener(t, () => { if (tip) unhover(); else { clearTimeout(tipT); next = null; } }, { capture: true, passive: true });
+document.documentElement.addEventListener('pointerleave', unhover); addEventListener('blur', unhover);
+setInterval(() => { if (!tip || next) return; const c = hov(document.elementFromPoint(px, py)), e = c && (c === tipEl || entry(c, false)); if (!c || (c !== tipEl && e[0] !== tip._t)) unhover(); else tipEl = c; }, 300); // panels redraw themselves
+function tips(v) { tipsOn = v; if (!v) unhover(); try { localStorage.setItem('ap_hover', v ? '1' : '0'); } catch (_) {} }
+
 /* (i) marks beside headings */
 function marks() {
   for (const h of $$('main h2, main h3, .side h2, .side h3, #dock h2, #dock h3')) {
@@ -529,12 +576,12 @@ let q = 0; const mo = new MutationObserver(() => { if (!q) q = requestAnimationF
 function init() {
   const top = $('header.top'), run = $('#bRun'); if (!top || !run || $('#bInfo')) return;
   const b = document.createElement('button'); b.id = 'bInfo'; b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Info mode: explain buttons'); b.innerHTML = '<i>i</i><span>Info</span>';
-  b.onclick = ev => { ev.stopPropagation(); mode(!on); if (on) { show(I['#bInfo'], b); const f = $('.if', pop), g = document.createElement('button'); g.type = 'button'; g.textContent = 'Take the tour'; g.onclick = () => tour(0); f.replaceChild(g, $('small', f)); } };
+  b.onclick = ev => { ev.stopPropagation(); mode(!on); if (on) { show(I['#bInfo'], b); const f = $('.if', pop), g = document.createElement('button'); g.type = 'button'; g.textContent = 'Take the tour'; g.onclick = () => tour(0); f.replaceChild(g, $('small', f)); if (matchMedia('(hover:hover)').matches) { const h = document.createElement('button'), l = () => { h.textContent = 'Hover popups: ' + (tipsOn ? 'on' : 'off'); h.setAttribute('aria-pressed', tipsOn); }; h.type = 'button'; l(); h.onclick = () => { tips(!tipsOn); l(); }; g.after(h); } } };
   run.parentNode.insertBefore(b, run);
   marks(); mo.observe(document.body, { childList: true, subtree: true });
   let seen = false; try { seen = localStorage.getItem('ap_info_seen'); } catch (_) {}
-  if (!seen) setTimeout(() => { if (on || $('#infoTip')) return; const t = document.createElement('div'); t.id = 'infoTip'; t.className = 'itip'; t.innerHTML = '<b>New here?</b> Take the one-minute tour, or tap Info and then any button to learn what it does.<button type="button" class="go">Start tour</button><button type="button" class="no" aria-label="Dismiss">✕</button>'; document.body.appendChild(t); const r = b.getBoundingClientRect(); t.style.top = (r.bottom + 8) + 'px'; t.style.left = Math.max(8, Math.min(r.left + r.width / 2 - 140, innerWidth - 288)) + 'px'; const x = () => { t.remove(); try { localStorage.setItem('ap_info_seen', '1'); } catch (_) {} }; $('.no', t).onclick = x; $('.go', t).onclick = () => { x(); tour(0); }; b.addEventListener('click', x, { once: true }); setTimeout(() => t.isConnected && t.remove(), 20000); }, 2500);
+  if (!seen) setTimeout(() => { if (on || $('#infoTip')) return; const t = document.createElement('div'); t.id = 'infoTip'; t.className = 'itip'; t.innerHTML = `<b>New here?</b> Take the one-minute tour, or ${matchMedia('(hover:hover)').matches ? 'rest your mouse on any button' : 'tap Info and then any button'} to learn what it does.<button type="button" class="go">Start tour</button><button type="button" class="no" aria-label="Dismiss">✕</button>`; document.body.appendChild(t); const r = b.getBoundingClientRect(); t.style.top = (r.bottom + 8) + 'px'; t.style.left = Math.max(8, Math.min(r.left + r.width / 2 - 140, innerWidth - 288)) + 'px'; const x = () => { t.remove(); try { localStorage.setItem('ap_info_seen', '1'); } catch (_) {} }; $('.no', t).onclick = x; $('.go', t).onclick = () => { x(); tour(0); }; b.addEventListener('click', x, { once: true }); setTimeout(() => t.isConnected && t.remove(), 20000); }, 2500);
 }
-window.INFO = { entries: I, entry, show, mode, tour, get on() { return on; } };
+window.INFO = { entries: I, entry, show, mode, tour, tips, get on() { return on; } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

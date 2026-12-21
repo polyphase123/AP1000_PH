@@ -42,3 +42,10 @@ body.ipopOn .ibar{display:none}
 .ipop .if .row{display:flex;gap:8px;margin:0}
 .itip .go{position:static;display:block;margin-top:8px;background:#e2a62b;color:#1b2226;font-weight:600;padding:0 14px;min-height:36px;border-radius:3px}
 .ipop.sheet.atop{top:86px!important;bottom:auto;border-radius:0 0 12px 12px}
+/* hover popup: smaller, and never in the way of the mouse */
+.htip{width:min(330px,calc(100vw - 16px));padding:11px 13px 12px;font-size:13.5px;pointer-events:none;z-index:72;animation:hin .12s ease-out;overflow:visible}
+.htip .ht{display:block;font-size:14.5px;margin-bottom:4px}
+.htip p{margin:0 0 8px}
+.htip .ie{margin:0}
+@keyframes hin{from{opacity:0;transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.htip{animation:none}}
