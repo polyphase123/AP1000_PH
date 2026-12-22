@@ -16,6 +16,7 @@ Open `index.html` in Chrome, Edge, Safari or Firefox. No server, install or inte
 | `js/world.js` | Terrain, trees, sky and water |
 | `js/site.js` | Roads, shore and hazard effects |
 | `js/guards.js` | Security guards |
+| `js/raid.js` | Opening raid scene: 20 intruders in two red pickups against the six guards. For show only, it never changes the plant model |
 | `js/info.js` | Info popups and the tour |
 | `js/control.js` | 3D control room with live screens and working controls |
 | `js/detail.js`, `js/equip.js` | Pipe joints, valves, conduit, machine fittings; PPE, firefighting gear, comfort rooms |

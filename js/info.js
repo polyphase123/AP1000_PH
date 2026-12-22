@@ -62,6 +62,8 @@ const I = {
   '#opD': ['Take control', 'Lets you steer the selected person: tap the floor to walk there, or use the arrow keys or the on-screen pad.', 'You become that person in the 3D world and can walk them around.'],
   '#opR': ['Rounds', 'Sends the selected engineer on a patrol of the turbine floor stations, reading gauges as they go.', 'Like a security guard checking every door, the engineer checks every machine.'],
   '#opF': ['Follow', 'Locks the camera behind the selected person.', 'The camera follows them around, like a third-person game.'],
+  '#rdR': ['Replay the raid', 'Plays the action scene again: two red pickups bring 20 armed intruders, and the six guards stop them after a one-minute shootout. It is only for show and does not change the plant.', 'Watch the action movie part again. The good guys win.'],
+  '#rdS': ['Skip', 'Ends the raid scene now. You can replay it from Security outside.', 'Skip the cutscene.'],
   '#clrF': ['Clear faults', 'Removes every fault you started. The plant then recovers through its own controls or your actions.', 'Undo all the problems you caused.'],
   '#shX': ['Close', 'Closes this panel.', 'Hides the panel so you can see the plant.'],
   'sh:0': ['Controls', 'Opens the protection, load and rod controls.', 'The main buttons for driving the plant.'],
@@ -261,7 +263,7 @@ const I = {
   'H:Load and rods': ['Load and rods', 'Choose the MW you want and how fast to get there; choose automatic or manual rods.', 'The gas pedal of the plant.'],
   'H:People on shift': ['People on shift', 'The crew and visitors on site. Pick someone to follow, drive, send on rounds or give a job.', 'The team. Tap a name to play as them.'],
   'H:Reactor protection': ['Reactor protection', 'Status of the protection system and the manual trip and reset buttons.', 'The safety referee and the emergency stop.'],
-  'H:Security outside': ['Security outside', 'Six guards patrol the ground outside the buildings. Tap a name to follow him.', 'The guards who watch the fence, the roads and the sea wall.'],
+  'H:Security outside': ['Security outside', 'Six guards patrol the ground outside the buildings. Tap a name to follow him, or replay the raid.', 'The guards who watch the fence, the roads and the sea wall.'],
   'H:Scenarios': ['Scenarios', 'Faults you can start on purpose to practise: electrical, turbine, heat sink, coolant, reactor and instrument failures.', 'Break something on purpose and see how the plant and you handle it.'],
   'H:Shift tasks': ['Shift tasks', 'Field stations and jobs for the selected engineer. They walk there and do the job in the 3D plant.', 'Send someone to fix or check a machine.'],
   'H:Live P&ID': ['Live P&ID', 'The plant drawn as pipes and symbols with live values. Red is hot leg, blue is cold leg, orange is steam, green is feedwater.', 'The plumbing map. Follow the water: reactor, boiler, turbine, cooler and back.'],
@@ -452,7 +454,7 @@ function entry(el, deep) {
     if (!e && ds.job) { const j = (window.JOBS || []).find(q => q.id === ds.job); e = [j ? j.n : 'Job', 'Sends the selected engineer to do this job in the 3D plant. They walk there, do it, and report back.', JOB15[ds.job] || 'A job for the engineer.']; }
     if (!e && ds.st) { const s = (window.STATIONS || {})[ds.st]; e = [s ? s.name : 'Field station', `Sends the selected engineer to this station${s && s.order ? ' to ' + s.order.toLowerCase() : ''}.`, ST15[ds.st] || 'Send someone here.']; }
     if (!e && ds.cw !== undefined) { const w = (window.SHIFT || [])[+ds.cw]; if (w) e = [w.name, `${w.role}${w.pay ? ', ₱' + w.pay.toLocaleString() + ' a month in the game' : ''}. Selects this person: the camera can follow them, and Take control, Rounds and the field stations act on them.`, w.spy ? 'She says she is a visitor but keeps asking for passwords. Send someone to check her badge.' : 'Pick this person to play as them in the 3D plant.']; }
-    if (!e && ds.gd !== undefined) { const w = (window.GUARDS || [])[+ds.gd]; if (w) e = [w.name + ', security guard', `Patrols the ${w.post.toLowerCase()} with a prop ${w.arm}. Tap to fly to him, follow him and hear his report. Guards run for shelter in a tsunami or typhoon and take cover in an earthquake or blast drill.`, 'He keeps strangers away from the plant. The rifle is only for show here, nobody shoots.']; }
+    if (!e && ds.gd !== undefined) { const w = (window.GUARDS || [])[+ds.gd]; if (w) e = [w.name + ', security guard', `Patrols the ${w.post.toLowerCase()} with this weapon: ${w.arm}. Tap to fly to him, follow him and hear his report. The guards defend the front apron in the raid scene, shelter from a tsunami or typhoon, and take cover in an earthquake or blast drill.`, 'He keeps strangers away from the plant, like a goalkeeper for the whole site.']; }
     if (!e && c.classList.contains('lb3')) { const t = c.textContent.replace(/[\d.,]+\s*(%|MPa|°C|MW|MVA|kPa.*|rpm|mm\/s|kg\/s|kPag)?$/, '').trim(); e = [t, 'A label on the 3D plant. Tap it to fly to the equipment and open its faceplate.', 'A name tag. Tap it to go there.']; }
     if (!e && c.classList.contains('card') && ds.eq) e = null;
     if (!e && c.classList.contains('ex')) e = null;
@@ -579,9 +581,13 @@ function init() {
   b.onclick = ev => { ev.stopPropagation(); mode(!on); if (on) { show(I['#bInfo'], b); const f = $('.if', pop), g = document.createElement('button'); g.type = 'button'; g.textContent = 'Take the tour'; g.onclick = () => tour(0); f.replaceChild(g, $('small', f)); if (matchMedia('(hover:hover)').matches) { const h = document.createElement('button'), l = () => { h.textContent = 'Hover popups: ' + (tipsOn ? 'on' : 'off'); h.setAttribute('aria-pressed', tipsOn); }; h.type = 'button'; l(); h.onclick = () => { tips(!tipsOn); l(); }; g.after(h); } } };
   run.parentNode.insertBefore(b, run);
   marks(); mo.observe(document.body, { childList: true, subtree: true });
-  let seen = false; try { seen = localStorage.getItem('ap_info_seen'); } catch (_) {}
-  if (!seen) setTimeout(() => { if (on || $('#infoTip')) return; const t = document.createElement('div'); t.id = 'infoTip'; t.className = 'itip'; t.innerHTML = `<b>New here?</b> Take the one-minute tour, or ${matchMedia('(hover:hover)').matches ? 'rest your mouse on any button' : 'tap Info and then any button'} to learn what it does.<button type="button" class="go">Start tour</button><button type="button" class="no" aria-label="Dismiss">✕</button>`; document.body.appendChild(t); const r = b.getBoundingClientRect(); t.style.top = (r.bottom + 8) + 'px'; t.style.left = Math.max(8, Math.min(r.left + r.width / 2 - 140, innerWidth - 288)) + 'px'; const x = () => { t.remove(); try { localStorage.setItem('ap_info_seen', '1'); } catch (_) {} }; $('.no', t).onclick = x; $('.go', t).onclick = () => { x(); tour(0); }; b.addEventListener('click', x, { once: true }); setTimeout(() => t.isConnected && t.remove(), 20000); }, 2500);
+  /* on the plant page the opening scene comes first, and the hint after it */
+  setTimeout(() => { if (!($('#stage canvas') && /^#?(3d)?$/.test(location.hash))) hint(); }, 2500);
 }
-window.INFO = { entries: I, entry, show, mode, tour, tips, get on() { return on; } };
+function hint() {
+  const b = $('#bInfo'); let seen = false; try { seen = localStorage.getItem('ap_info_seen'); } catch (_) {}
+  if (seen || !b) return; (() => { if (on || ti >= 0 || $('#infoTip')) return; const t = document.createElement('div'); t.id = 'infoTip'; t.className = 'itip'; t.innerHTML = `<b>New here?</b> Take the one-minute tour, or ${matchMedia('(hover:hover)').matches ? 'rest your mouse on any button' : 'tap Info and then any button'} to learn what it does.<button type="button" class="go">Start tour</button><button type="button" class="no" aria-label="Dismiss">✕</button>`; document.body.appendChild(t); const r = b.getBoundingClientRect(); t.style.top = (r.bottom + 8) + 'px'; t.style.left = Math.max(8, Math.min(r.left + r.width / 2 - 140, innerWidth - 288)) + 'px'; const x = () => { t.remove(); try { localStorage.setItem('ap_info_seen', '1'); } catch (_) {} }; $('.no', t).onclick = x; $('.go', t).onclick = () => { x(); tour(0); }; b.addEventListener('click', x, { once: true }); setTimeout(() => t.isConnected && t.remove(), 20000); })();
+}
+window.INFO = { hint, get touring() { return ti >= 0; }, entries: I, entry, show, mode, tour, tips, get on() { return on; } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

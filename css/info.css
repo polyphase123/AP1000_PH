@@ -49,3 +49,6 @@ body.ipopOn .ibar{display:none}
 .htip .ie{margin:0}
 @keyframes hin{from{opacity:0;transform:translateY(3px)}}
 @media(prefers-reduced-motion:reduce){.htip{animation:none}}
+/* raid status */
+.rdh{border-color:#8c1d18;padding-bottom:9px}.rdh .gh{display:flex;align-items:center;justify-content:space-between;background:#8c1d18;color:#fff;padding:6px 10px}.rdh p{margin:7px 10px 6px;font-size:13.5px}.rdh .gb{margin:0 10px 8px;height:6px;background:#cfd5d5}.rdh .gb i{display:block;height:100%;background:#2c6e49}.rdh button{margin-left:10px;min-height:32px;padding:0 14px}
+.rdh .gh span{display:block;text-align:right}@media(pointer:coarse){.rdh button{min-height:40px}}
