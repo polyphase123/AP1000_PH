@@ -16,8 +16,8 @@
 (function () { var bad = false; addEventListener('error', function (e) { if (!window.SIM || !window.INFO) bad = true; }, true); addEventListener('load', function () { setTimeout(function () { var ok = !bad && window.SIM && window.SIM.plant && window.INFO, k = 'ap_fresh'; try { if (ok) sessionStorage.removeItem(k); else if (/github\.io$/.test(location.hostname) && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.replace(location.pathname + '?fresh=' + Date.now()); } } catch (_) {} }, 400); }); })();</script>
 <link rel="stylesheet" href="css/style.css?v=3e764783">
 <link rel="stylesheet" href="css/theme.css?v=8a123c60">
-<link rel="stylesheet" href="css/mobile.css?v=abe2ba7c">
-<link rel="stylesheet" href="css/info.css?v=a392a340">
+<link rel="stylesheet" href="css/mobile.css?v=9878ec40">
+<link rel="stylesheet" href="css/info.css?v=e4134d21">
 </head>
 <body>
 <header class="top">
@@ -60,10 +60,11 @@
 <script src="js/scene.js?v=bb979a9b"></script>
 <script src="js/operator.js?v=b603bb92"></script>
 <script src="js/guards.js?v=90a93a5b"></script>
-<script src="js/raid.js?v=41bdd64d"></script>
+<script src="js/raid.js?v=92d4420f"></script>
 <script src="js/narrator.js?v=d8a99ed1"></script>
-<script src="js/game.js?v=1fa5628a"></script>
-<script src="js/ui.js?v=97f0c642"></script>
-<script src="js/info.js?v=908788d2"></script>
+<script src="js/game.js?v=6686606d"></script>
+<script src="js/ui.js?v=3150d82e"></script>
+<script src="js/sound.js?v=e0872a3c"></script>
+<script src="js/info.js?v=96b57dfb"></script>
 </body>
 </html>

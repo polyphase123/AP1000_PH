@@ -74,7 +74,7 @@ class Raid {
   stop(quiet) { if (!this.on) return; this.on = false; this.G.visible = false; for (const g of this.gd.list) this.home(g); if (!quiet && this.onEnd) this.onEnd(); }
   home(g) { if (!g.raid) return; g.raid = null; g.aim = 0; g.pit = 0; if (g.geo0) g.gun.geometry = g.geo0; if (g.state === 'post' || g.state === 'fight') { const p = g.who.walk[g.k]; g.back = way(g.x, g.z, p[0], p[1]); g.state = 'return'; } }
   muzzle(g, out) { const k = HEAVY[g.who.name]; return out.set(k === 'rpg' ? -0.12 : 0, k === 'rpg' ? 0.17 : 0.04, MZ[k]).applyMatrix4(g.gun.matrixWorld); }
-  fire(a, b, hit) { if (this.tr.length < 60) { const d = b.clone().sub(a), L = d.length(); this.tr.push({ a: a.clone(), d: d.divideScalar(L), L: hit ? L : L + 14, s: 0 }); } this.flT.push({ p: a.clone(), t: 0.055, r: Math.random() * 6 }); }
+  fire(a, b, hit) { if (root.Snd) Snd.shot(a); if (this.tr.length < 60) { const d = b.clone().sub(a), L = d.length(); this.tr.push({ a: a.clone(), d: d.divideScalar(L), L: hit ? L : L + 14, s: 0 }); } this.flT.push({ p: a.clone(), t: 0.055, r: Math.random() * 6 }); }
   update(ms, run) {
     if (!this.on) return; const v = this.v, dt = run ? Math.min(ms / 1000, 0.25) : 0, t = this.t += dt, p = V(0, 0, 0), q = V(0, 0, 0), M = new T.Matrix4(), S = V(0, 0, 0); if (t > GONE) { this.stop(); return; }
     if (!this.said && t > 5) { this.said = true; const o = this.gd.crew.list[0]; if (o && o.state !== 'away') o.chat('Lock the doors! Let security handle this.', 5); }
@@ -107,7 +107,7 @@ class Raid {
   }
   /* the helicopter, the ropes, the two rockets, and the smoke and fire they leave */
   puff(k, x, y, z, vx, vy, vz, T_, a, b, c) { if (this.pf.length < 210) this.pf.push({ k, x, y, z, vx, vy, vz, t: 0, T: T_, a, b, c }); }
-  boom(x, y, z, r) { for (let i = 0; i < 20; i++) { const a = rnd(0, 6.28), u = rnd(0.2, 1); this.puff(1, x, y, z, Math.cos(a) * r * u * 1.6, rnd(0, 1.5) * r, Math.sin(a) * r * u * 1.6, rnd(0.45, 0.95), r * 0.5, r * 1.3, i % 3 ? 0xff7a1a : 0xffd060); if (i % 2) this.puff(0, x, y, z, Math.cos(a) * r * u, rnd(0.6, 1.7) * r, Math.sin(a) * r * u, rnd(1.4, 2.6), r * 0.6, r * 1.9, 0x2b2927); } }
+  boom(x, y, z, r) { if (root.Snd) Snd.boom({ x, y, z }, r); for (let i = 0; i < 20; i++) { const a = rnd(0, 6.28), u = rnd(0.2, 1); this.puff(1, x, y, z, Math.cos(a) * r * u * 1.6, rnd(0, 1.5) * r, Math.sin(a) * r * u * 1.6, rnd(0.45, 0.95), r * 0.5, r * 1.3, i % 3 ? 0xff7a1a : 0xffd060); if (i % 2) this.puff(0, x, y, z, Math.cos(a) * r * u, rnd(0.6, 1.7) * r, Math.sin(a) * r * u, rnd(1.4, 2.6), r * 0.6, r * 1.9, 0x2b2927); } }
   air(t, dt) {
     const H = this.hl, g = H.g, p = V(0, 0, 0), u = cl((t - 0.8) / 7.9, 0, 1), e = 1 - Math.pow(1 - u, 2.1), bob = Math.sin(t * 1.7) * 0.25; let ya = 0, pi = -0.16 * (1 - u) + (u > 0.55 && u < 1 ? 0.13 * Math.sin((u - 0.55) / 0.45 * 3.14) : 0), ro = Math.sin(t * 1.1) * 0.025;
     if (!this.hitT) { H.x = -200 + (HOV.x + 200) * e; H.y = 24 + (HOV.y - 24) * ss(u * 1.05) + bob; H.z = HOV.z; }
@@ -120,7 +120,7 @@ class Raid {
     if (t > this.hn && !this.hitT) { const P = POST[Math.floor(this.hk / 7) * 5 % 6]; p.set(H.x + 2.9, H.y + 0.7, H.z); this.fire(p, V(P[0] + rnd(-2, 2), 0.4, PZ + rnd(1.2, 3.4)), true); this.hk++; this.hn = t + (this.hk % 7 ? 0.09 : 0.75); }
     /* first rocket misses, the second one hits */
     const SH = [[13.3, 'Robin', false], [15.9, 'Cardo Dalisay', true]][this.shotR];
-    if (SH && t > SH[0]) { this.shotR++; const o = this.by(SH[1]), a = V(0, 0, 0), b = V(H.x - 0.4, H.y + 1.9, H.z); this.muzzle(o, a); if (!SH[2]) { b.x -= 3.4; b.y += 3.4; b.sub(a).multiplyScalar(2.3).add(a); } this.rk.push({ a, b, t: 0, T: a.distanceTo(b) / 34, hit: SH[2] }); o.kick = 2; o.chat(SH[2] ? 'Eat this!' : 'RPG away!', 1.8); const d = b.clone().sub(a).normalize(); for (let i = 0; i < 7; i++) this.puff(0, a.x - d.x * 1.6, a.y - d.y * 1.2, a.z - d.z * 1.6, -d.x * rnd(2, 6), rnd(0, 0.7), -d.z * rnd(2, 6), rnd(0.6, 1.1), 0.4, 1.7, 0xb9b6ae); }
+    if (SH && t > SH[0]) { this.shotR++; const o = this.by(SH[1]), a = V(0, 0, 0), b = V(H.x - 0.4, H.y + 1.9, H.z); this.muzzle(o, a); if (root.Snd) Snd.rocket(a); if (!SH[2]) { b.x -= 3.4; b.y += 3.4; b.sub(a).multiplyScalar(2.3).add(a); } this.rk.push({ a, b, t: 0, T: a.distanceTo(b) / 34, hit: SH[2] }); o.kick = 2; o.chat(SH[2] ? 'Eat this!' : 'RPG away!', 1.8); const d = b.clone().sub(a).normalize(); for (let i = 0; i < 7; i++) this.puff(0, a.x - d.x * 1.6, a.y - d.y * 1.2, a.z - d.z * 1.6, -d.x * rnd(2, 6), rnd(0, 0.7), -d.z * rnd(2, 6), rnd(0.6, 1.1), 0.4, 1.7, 0xb9b6ae); }
     this.rm.forEach(m => { m.visible = false; }); this.rk = this.rk.filter((r, i) => { r.t += dt; const k = Math.min(1, r.t / r.T); p.lerpVectors(r.a, r.b, k); if (k === 1) { this.boom(p.x, p.y, p.z, r.hit ? 2.4 : 1.3); if (r.hit) { this.hitT = t; this.hx = H.x; this.hy = H.y; H.dn = true; this.by('Robin').chat('Chopper is going down!', 3); } return false; } const m = this.rm[i]; m.visible = true; m.position.copy(p); m.lookAt(r.b); for (let q = 0; q < 2; q++) this.puff(0, p.x, p.y, p.z, rnd(-0.3, 0.3), rnd(-0.1, 0.4), rnd(-0.3, 0.3), 0.9, 0.3, 1.1, 0xcfccc4); this.puff(1, p.x, p.y, p.z, 0, 0, 0, 0.1, 0.9, 0.4, 0xffb050); return true; });
     this.dust(dt);
   }

@@ -1,6 +1,6 @@
 /* Phones (iPhone, Android) and tablets (iPad), portrait and landscape. Loaded last. */
 .phb,.shx,#bMore,.more .by{display:none}.more{display:contents}
-.top h1,.top .grow{order:0}.vr{order:1}#clock{order:2}#bRun{order:3}#speed{order:4}#bIC{order:5}#bAl{order:6}#bPlant{order:7}#bHmi{order:8}#bPre{order:9}#bGame{order:10}#bMore{order:11}
+.top h1,.top .grow{order:0}.vr{order:1}#clock{order:2}#bRun{order:3}#speed{order:4}#bSnd,#bIC{order:5}#bAl{order:6}#bPlant{order:7}#bHmi{order:8}#bPre{order:9}#bGame{order:10}#bMore{order:11}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overscroll-behavior:none}
 .stage,.stage *,.tabs,.top{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,select,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.scr,.scrx,.tabs{-webkit-overflow-scrolling:touch}
 .by{color:var(--mut);font-size:12.5px}.bot .by{color:#a9b4b8;margin-left:auto;white-space:nowrap}.bot .by+.alm{margin-left:0;flex:none}

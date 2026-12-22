@@ -63,6 +63,8 @@ const I = {
   '#opR': ['Rounds', 'Sends the selected engineer on a patrol of the turbine floor stations, reading gauges as they go.', 'Like a security guard checking every door, the engineer checks every machine.'],
   '#opF': ['Follow', 'Locks the camera behind the selected person.', 'The camera follows them around, like a third-person game.'],
   '#rdR': ['Replay the raid', 'Plays the action scene again: two red pickups and a helicopter bring 26 armed intruders, and the six guards stop them in a ten-second shootout with machine guns and rockets. It is only for show and does not change the plant.', 'Watch the action movie part again. The good guys win.'],
+  '#bSnd': ['Sound', 'Turns all sound on or off. You hear the turbine, steam, transformers, pumps, sea and alarms, and they follow the real plant values: trip the turbine and the hum winds down. Move closer to a machine to hear it better. Browsers keep a page silent until your first click or tap.', 'The volume switch. Fly close to the turbine and it gets louder, just like walking up to it.'],
+  '#rdV': ['Sound on', 'Turns on the sound for the raid and the plant. The browser needs one tap from you before it allows any sound.', 'Tap this to hear the action.'],
   '#rdS': ['Skip', 'Ends the raid scene now. You can replay it from Security outside.', 'Skip the cutscene.'],
   '#clrF': ['Clear faults', 'Removes every fault you started. The plant then recovers through its own controls or your actions.', 'Undo all the problems you caused.'],
   '#shX': ['Close', 'Closes this panel.', 'Hides the panel so you can see the plant.'],
