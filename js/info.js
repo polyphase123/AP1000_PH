@@ -62,7 +62,7 @@ const I = {
   '#opD': ['Take control', 'Lets you steer the selected person: tap the floor to walk there, or use the arrow keys or the on-screen pad.', 'You become that person in the 3D world and can walk them around.'],
   '#opR': ['Rounds', 'Sends the selected engineer on a patrol of the turbine floor stations, reading gauges as they go.', 'Like a security guard checking every door, the engineer checks every machine.'],
   '#opF': ['Follow', 'Locks the camera behind the selected person.', 'The camera follows them around, like a third-person game.'],
-  '#rdR': ['Replay the raid', 'Plays the action scene again: two red pickups bring 20 armed intruders, and the six guards stop them after a one-minute shootout. It is only for show and does not change the plant.', 'Watch the action movie part again. The good guys win.'],
+  '#rdR': ['Replay the raid', 'Plays the action scene again: two red pickups bring 20 armed intruders, and the six guards stop them after a ten-second shootout. It is only for show and does not change the plant.', 'Watch the action movie part again. The good guys win.'],
   '#rdS': ['Skip', 'Ends the raid scene now. You can replay it from Security outside.', 'Skip the cutscene.'],
   '#clrF': ['Clear faults', 'Removes every fault you started. The plant then recovers through its own controls or your actions.', 'Undo all the problems you caused.'],
   '#shX': ['Close', 'Closes this panel.', 'Hides the panel so you can see the plant.'],
