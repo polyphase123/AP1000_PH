@@ -146,6 +146,7 @@ const LIMITS = [
   'Maker names are in plain lettering. Most are suppliers reported for real AP1000 units. Where no supplier was found, a typical maker of that machine is shown and marked as such. No supplier has been chosen for this site, and no maker endorses this app.',
   'Sea water: the condenser is modelled as once-through, with an 11 °C rise, a 4 °C terminal difference and 0.6% of output per kPa. The 30 °C default for Labrador is an assumed value, not a measurement. The turbine maker\'s correction curve is not public.',
   'The 500 kV yard is a representative layout, not a design.',
+  'Control room screens add a small sensor noise to the live values so they read like real instruments. The model, trips and alarms do not use it.',
   'The control room layout, site layout and staffing are drawn for training, not taken from a design.',
   'Hazard drills: the thresholds that trip the turbine, drop the lines or flood the yard, the 5 m site grade, and all timings are model values, compressed for training. Structural damage, spent fuel, off-site effects and radiation release are not modelled. The external blast is a fixed emergency response drill.',
   'Trip setpoints are the accident-analysis limits, not a plant\'s actual settings.'
