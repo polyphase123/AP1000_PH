@@ -55,3 +55,4 @@ body.ipopOn .ibar{display:none}
 
 #bSnd{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}#bSnd svg{flex:none}#rdV[hidden]{display:none}
 @media(min-width:1001px) and (max-width:1500px){#bSnd span{display:none}}
+@media(min-width:1001px) and (max-width:1440px){.top h1 small{display:none}}
